@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Menu | Warwick Bubble Tea{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<section class="mb-4">
+    <h1 class="page-title">Our Bubble Tea Menu</h1>
+    <p class="section-subtitle">
+        Browse our freshly prepared milk teas, fruit teas and house specials.
+        Choose a drink, customise it, and add it to your cart.
+    </p>
+</section>
+
+
+<!-- Category Filter -->
+<section class="mb-4">
+    <div class="category-filter">
+
+        <a href="{{ url_for('menu') }}"
+           class="category-link {% if not selected_category %}active{% endif %}">
+            All Drinks
+        </a>
+
+        {% for category in categories %}
+            <a href="{{ url_for('menu', category=category['id']) }}"
+               class="category-link {% if selected_category and selected_category|int == category['id'] %}active{% endif %}">
+                {{ category["name"] }}
+            </a>
+        {% endfor %}
+
+    </div>
+</section>
+
+
+<!-- Drinks Grid -->
+<section>
+    {% if drinks %}
+
+        <div class="row g-4 menu-grid">
+
+            {% for drink in drinks %}
+                <div class="col-sm-6 col-lg-4">
+                    <div class="card h-100">
+
+                        <!-- Drink Image -->
+                        {% if drink["image_url"] %}
+                            <img src="{{ url_for('static', filename=drink['image_url']) }}"
+                                class="card-img-top"
+                                alt="{{ drink['name'] }}"
+                                onerror="this.style.display='none';"
+                            >
+                        {% endif %}
+
+                        <div class="card-body d-flex flex-column">
+
+                            <!-- Category -->
+                            {% if drink["category_name"] %}
+                                <span class="badge rounded-pill bg-warning text-dark mb-2 align-self-start">
+                                    {{ drink["category_name"] }}
+                                </span>
+                            {% endif %}
+
+                            <!-- Drink Name -->
+                            <h5 class="card-title">
+                                {{ drink["name"] }}
+                            </h5>
+
+                            <!-- Description -->
+                            <p class="card-text">
+                                {{ drink["description"] }}
+                            </p>
+
+                            <!-- Price -->
+                            <p class="price-tag mt-auto">
+                                £{{ "%.2f"|format(drink["price"]) }}
+                            </p>
+
+                            <!-- Action Button -->
+                            <a href="{{ url_for('drink_detail', drink_id=drink['id']) }}"
+                               class="btn btn-primary-custom text-center mt-2">
+                                View Drink
+                            </a>
+
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-state-icon">🧋</div>
+            <h4>No drinks found</h4>
+            <p>
+                There are currently no drinks in this category.
+                Try selecting another category or initialise the database again.
+            </p>
+
+            <a href="{{ url_for('menu') }}" class="btn btn-primary-custom mt-3">
+                View All Drinks
+            </a>
+        </div>
+
+    {% endif %}
+</section>
+
+{% endblock %}

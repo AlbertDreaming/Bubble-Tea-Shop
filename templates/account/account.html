@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Account | Warwick Bubble Tea{% endblock %}
+
+{% block content %}
+
+<section class="mb-4">
+    <h1 class="page-title">My Account</h1>
+    <p class="section-subtitle">
+        View your profile details, manage account settings, and explore VIP membership options.
+    </p>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card p-4">
+            <h3 class="mb-3">Account Information</h3>
+
+            {% if current_user %}
+                <div class="mb-3">
+                    <strong>Username:</strong>
+                    <p class="mb-1">{{ current_user["username"] }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>Email:</strong>
+                    <p class="mb-1">{{ current_user["email"] }}</p>
+                </div>
+                {% if current_user["phone"] %}
+                <div class="mb-3">
+                    <strong>Phone:</strong>
+                    <p class="mb-1">{{ current_user["phone"] }}</p>
+                </div>
+                {% endif %}
+                {% if current_user["address"] %}
+                <div class="mb-3">
+                    <strong>Address:</strong>
+                    <p class="mb-1">{{ current_user["address"] }}</p>
+                </div>
+                {% endif %}
+                <div class="mb-3">
+                    <strong>VIP Tier:</strong>
+                    <p class="mb-1">
+                        <span class="badge bg-secondary">{{ current_user["vip_tier"] }}</span>
+                        ({{ current_user["vip_points"] }} points)
+                    </p>
+                </div>
+                <div class="mb-3">
+                    <strong>Member Since:</strong>
+                    <p class="mb-1">{{ current_user["created_at"] if current_user["created_at"] else 'N/A' }}</p>
+                </div>
+            {% else %}
+                <p>Please login to view your account details.</p>
+            {% endif %}
+
+            <div class="mt-4 d-flex flex-wrap gap-2">
+                <a href="{{ url_for('edit_account') }}" class="btn-secondary-custom">
+                    Edit Account
+                </a>
+                <a href="{{ url_for('change_password') }}" class="btn-outline-light">
+                    Change Password
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card p-4">
+            <h3 class="mb-3">VIP Membership</h3>
+            <p class="mb-4">
+                Upgrade to VIP for exclusive discounts, faster order processing, and special offers on Warwick Bubble Tea.
+            </p>
+
+            <ul class="list-group list-group-flush mb-4">
+                <li class="list-group-item">10% off all orders</li>
+                <li class="list-group-item">Priority collection queue</li>
+                <li class="list-group-item">Early access to new drinks</li>
+                <li class="list-group-item">Birthday drink reward</li>
+            </ul>
+
+            <a href="{{ url_for('vip') }}" class="btn-primary-custom">
+                View VIP Benefits
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

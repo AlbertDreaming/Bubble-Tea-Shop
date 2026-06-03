@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Drinks | Warwick Bubble Tea{% endblock %}
+
+{% block content %}
+
+<section class="mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-back mb-3" aria-label="Back to Admin Dashboard">
+            ←
+        </a>
+        <h1 class="page-title">Manage Drinks</h1>
+        <p class="section-subtitle">View and edit drink menu items, availability, and pricing.</p>
+    </div>
+    <a href="{{ url_for('admin_drink_form') }}" class="btn-primary-custom">Add New Drink</a>
+</section>
+
+<div class="card p-4">
+    <div class="table-responsive">
+        <table class="table table-borderless align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Available</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for drink in drinks %}
+                <tr>
+                    <td>{{ drink.name }}</td>
+                    <td>{{ drink.category_name }}</td>
+                    <td>£{{ "%.2f"|format(drink.price) }}</td>
+                    <td>{{ 'Yes' if drink.is_available else 'No' }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_drink_form', drink_id=drink.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+                        <form method="post" action="{{ url_for('admin_drink_delete', drink_id=drink.id) }}" style="display:inline-block;">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this drink? This action cannot be undone.')">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-4">No drinks found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

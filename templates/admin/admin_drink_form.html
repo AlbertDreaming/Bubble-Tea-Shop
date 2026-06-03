@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if drink %}
+        Edit Drink | Admin | Warwick Bubble Tea
+    {% else %}
+        Add New Drink | Admin | Warwick Bubble Tea
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<section class="admin-header mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+        <div>
+            <a href="{{ url_for('admin_drinks') }}" class="btn-back mb-2">←</a>
+
+            <h1 class="page-title">
+                {{ "Edit Drink" if drink else "Add New Drink" }}
+            </h1>
+
+            <p class="section-subtitle">
+                Manage drink details and customisation options.
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin_drinks') }}" class="btn-cancel">
+            Drink List
+        </a>
+
+    </div>
+</section>
+
+
+<div class="row justify-content-center">
+<div class="col-lg-10 col-xl-9">
+
+<section class="admin-form-card">
+
+<form method="POST" enctype="multipart/form-data"
+      action="{% if drink %}{{ url_for('admin_drink_form', drink_id=drink.id) }}{% else %}{{ url_for('admin_drink_form') }}{% endif %}">
+
+    <div id="deleted-option-ids"></div>
+
+<!-- ================= BASIC INFO ================= -->
+
+<h4 class="mb-3">Basic Information</h4>
+
+<div class="mb-3">
+    <label class="form-label">Drink Name</label>
+    <input type="text" name="name" class="form-control"
+           value="{{ drink.name if drink else '' }}" required>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Description</label>
+    <textarea name="description" class="form-control" rows="3">{{ drink.description if drink else '' }}</textarea>
+</div>
+
+<div class="row g-3 mb-3">
+
+    <div class="col-md-6">
+        <label class="form-label">Price (£)</label>
+        <input type="number" step="0.01" name="price"
+               class="form-control"
+               value="{{ '%.2f'|format(drink.price) if drink else '' }}">
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label">Category</label>
+        <select name="category_id" class="form-select">
+            {% for category in categories %}
+            <option value="{{ category.id }}"
+                {% if drink and drink.category_id == category.id %}selected{% endif %}>
+                {{ category.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Image Path</label>
+    <input type="text" name="image_url" class="form-control"
+           value="{{ drink.image_url if drink else '' }}">
+    <div class="form-text">Existing image path will be used if no file is uploaded.</div>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Upload Image</label>
+    <input type="file" name="image_file" id="image_file" accept="image/*" class="form-control">
+    <div class="form-text">Upload a local image to save it under static/images/.</div>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Preview</label>
+    {% if drink and drink.image_url %}
+        <img id="image-preview" src="{{ url_for('static', filename=drink.image_url) }}"
+             class="img-fluid rounded mb-2" style="max-height: 240px; display: block;">
+    {% else %}
+        <div id="image-preview-placeholder"
+             class="border rounded p-3 text-center text-muted"
+             style="min-height: 120px;">
+            No image selected
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-4 form-check form-switch">
+    <input class="form-check-input" type="checkbox" name="is_available"
+           value="1" {% if not drink or drink.is_available %}checked{% endif %}>
+    <label class="form-check-label">Available</label>
+</div>
+
+
+<!-- ================= OPTIONS ================= -->
+
+<div class="admin-options-wrapper">
+
+<div class="admin-options-header">
+    <h3>Customisation Options</h3>
+    <p class="text-muted">Controls what customers can choose.</p>
+</div>
+
+
+{% set sugar_options = options|selectattr("option_type","equalto","sugar")|list %}
+{% set ice_options = options|selectattr("option_type","equalto","ice")|list %}
+{% set size_options = options|selectattr("option_type","equalto","size")|list %}
+{% set topping_options = options|selectattr("option_type","equalto","topping")|list %}
+
+
+<!-- ===== Sweetness ===== -->
+<div class="option-group-card">
+    <div class="option-group-header">
+        <span class="option-icon">🍯</span>
+        <div>
+            <h5>Sweetness</h5>
+            <small>Select ONE (no price)</small>
+        </div>
+    </div>
+
+    <div id="sweetness-container">
+        {% for option in sugar_options %}
+        <div class="option-row existing-option-row">
+            <input type="hidden" name="existing_option_id[]" value="{{ option.id }}">
+            <input type="text" name="existing_option_name[]" class="form-control"
+                   value="{{ option.option_name }}">
+            <input type="hidden" name="existing_option_price[]" value="0">
+            <button type="button" class="btn-remove-option">✕</button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <button type="button" class="btn-add-option"
+            onclick="addOption('sweetness-container', 'sugar', false)">
+        + Add Sweetness
+    </button>
+</div>
+
+
+<!-- ===== Ice ===== -->
+<div class="option-group-card">
+    <div class="option-group-header">
+        <span class="option-icon">🧊</span>
+        <div>
+            <h5>Ice Level</h5>
+            <small>Select ONE (no price)</small>
+        </div>
+    </div>
+
+    <div id="ice-container">
+        {% for option in ice_options %}
+        <div class="option-row existing-option-row">
+            <input type="hidden" name="existing_option_id[]" value="{{ option.id }}">
+            <input type="text" name="existing_option_name[]" class="form-control"
+                   value="{{ option.option_name }}">
+            <input type="hidden" name="existing_option_price[]" value="0">
+            <button type="button" class="btn-remove-option">✕</button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <button type="button" class="btn-add-option"
+            onclick="addOption('ice-container', 'ice', false)">
+        + Add Ice Option
+    </button>
+</div>
+
+
+<!-- ===== Size ===== -->
+<div class="option-group-card">
+    <div class="option-group-header">
+        <span class="option-icon">📏</span>
+        <div>
+            <h5>Size</h5>
+            <small>Select ONE</small>
+        </div>
+    </div>
+
+    <div id="size-container">
+        {% for option in size_options %}
+        <div class="option-row existing-option-row">
+            <input type="hidden" name="existing_option_id[]" value="{{ option.id }}">
+            <input type="text" name="existing_option_name[]" class="form-control"
+                   value="{{ option.option_name }}">
+            <input type="number" step="0.01" name="existing_option_price[]" class="form-control"
+                   value="{{ option.extra_price }}">
+            <button type="button" class="btn-remove-option">✕</button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <button type="button" class="btn-add-option"
+            onclick="addOption('size-container', 'size', true)">
+        + Add Size
+    </button>
+</div>
+
+
+<!-- ===== Toppings ===== -->
+<div class="option-group-card">
+    <div class="option-group-header">
+        <span class="option-icon">🧋</span>
+        <div>
+            <h5>Toppings</h5>
+            <small>Multiple allowed</small>
+        </div>
+    </div>
+
+    <div id="topping-container">
+        {% for option in topping_options %}
+        <div class="option-row existing-option-row">
+            <input type="hidden" name="existing_option_id[]" value="{{ option.id }}">
+            <input type="text" name="existing_option_name[]" class="form-control"
+                   value="{{ option.option_name }}">
+            <input type="number" step="0.01"
+                   name="existing_option_price[]" class="form-control"
+                   value="{{ option.extra_price }}">
+            <button type="button" class="btn-remove-option">✕</button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <button type="button" class="btn-add-option"
+            onclick="addOption('topping-container', 'topping', true)">
+        + Add Topping
+    </button>
+
+</div>
+
+</div>
+
+
+<!-- ================= SUBMIT ================= -->
+
+<div class="mt-4 d-flex gap-2">
+    <button class="btn-primary-custom">
+        {{ "Save Changes" if drink else "Create Drink" }}
+    </button>
+
+    <a href="{{ url_for('admin_drinks') }}" class="btn-cancel">
+        Cancel
+    </a>
+</div>
+
+</form>
+
+</section>
+</div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+function addOption(containerId, optionType, withPrice) {
+    const container = document.getElementById(containerId);
+
+    const row = document.createElement("div");
+    row.className = "option-row";
+
+    const priceField = withPrice
+        ? `<input type="number" step="0.01" name="new_option_price[]" class="form-control" placeholder="£">`
+        : `<input type="hidden" name="new_option_price[]" value="0">`;
+
+    row.innerHTML = `
+        <input type="hidden" name="new_option_type[]" value="${optionType}">
+        <input type="text" name="new_option_name[]" class="form-control" placeholder="Name">
+        ${priceField}
+        <button type="button" class="btn-remove-option">✕</button>
+    `;
+
+    container.appendChild(row);
+}
+
+document.addEventListener('click', function(e){
+    if (e.target.classList.contains('btn-remove-option')) {
+        const row = e.target.closest('.option-row');
+        if (row) {
+            const optionIdInput = row.querySelector('input[name="existing_option_id[]"]');
+            if (optionIdInput && optionIdInput.value) {
+                const deletedContainer = document.getElementById('deleted-option-ids');
+                const deletedInput = document.createElement('input');
+                deletedInput.type = 'hidden';
+                deletedInput.name = 'deleted_option_ids[]';
+                deletedInput.value = optionIdInput.value;
+                deletedContainer.appendChild(deletedInput);
+            }
+            row.remove();
+        }
+    }
+});
+
+const imageFileInput = document.getElementById('image_file');
+const imagePreview = document.getElementById('image-preview');
+const imagePreviewPlaceholder = document.getElementById('image-preview-placeholder');
+
+if (imageFileInput) {
+    imageFileInput.addEventListener('change', function() {
+        const file = this.files && this.files[0];
+        if (!file) {
+            return;
+        }
+
+        const objectUrl = URL.createObjectURL(file);
+        if (imagePreview) {
+            imagePreview.src = objectUrl;
+            imagePreview.style.display = 'block';
+        } else {
+            const img = document.createElement('img');
+            img.id = 'image-preview';
+            img.src = objectUrl;
+            img.className = 'img-fluid rounded mb-2';
+            img.style.maxHeight = '240px';
+            img.style.display = 'block';
+            imagePreviewPlaceholder?.replaceWith(img);
+        }
+
+        if (imagePreviewPlaceholder) {
+            imagePreviewPlaceholder.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

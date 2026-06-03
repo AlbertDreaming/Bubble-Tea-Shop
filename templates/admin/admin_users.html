@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Users | Warwick Bubble Tea{% endblock %}
+
+{% block content %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn-back mb-3" aria-label="Back to Admin Dashboard">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+<!-- Page Header -->
+<section class="admin-header mb-4">
+    
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+
+            <h1 class="page-title mb-2">Manage Accounts</h1>
+
+            <p class="section-subtitle mb-0">
+                View and manage customer accounts, employee accounts, roles, VIP tiers and account status.
+            </p>
+        </div>
+
+        <!-- Optional: only use this if you have admin_user_create route -->
+        <a href="{{ url_for('admin_user_create') }}" class="btn-primary-custom">
+            <i class="bi bi-person-plus"></i>
+            Create Account
+        </a>
+    </div>
+</section>
+
+
+<!-- Split users into two groups -->
+{% set consumers = users | selectattr("role", "equalto", "customer") | list %}
+{% set employees = users | rejectattr("role", "equalto", "customer") | list %}
+
+
+<!-- =========================
+     Consumers Section
+========================= -->
+<section class="admin-table-card mb-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h4 class="mb-1">Consumers</h4>
+            <p class="mb-0 text-muted">
+                Total consumers: {{ consumers|length }}
+            </p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle admin-table">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>VIP Tier</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for user in consumers %}
+                <tr>
+                    <td>
+                        <strong>#{{ user["id"] }}</strong>
+                    </td>
+
+                    <td>
+                        <span class="fw-bold text-brown">
+                            {{ user["username"] }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ user["email"] if user["email"] else "—" }}
+                    </td>
+
+                    <td>
+                        <span class="vip-badge">
+                            {{ user["vip_tier"] if user["vip_tier"] else "Bronze" }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if user["is_active"] %}
+                            <span class="status-badge status-active">Active</span>
+                        {% else %}
+                            <span class="status-badge status-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ user["created_at"] }}
+                    </td>
+
+                    <td class="text-end">
+                        <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                            <a href="{{ url_for('admin_user_edit', user_id=user['id']) }}"
+                               class="btn-admin-edit">
+                                <i class="bi bi-pencil-square"></i>
+                                Edit
+                            </a>
+
+                            <a href="{{ url_for('admin_user_disable', user_id=user['id']) }}"
+                               class="{% if user['is_active'] %}btn-admin-disable{% else %}btn-admin-enable{% endif %}">
+                                {% if user["is_active"] %}
+                                    <i class="bi bi-person-x"></i>
+                                    Disable
+                                {% else %}
+                                    <i class="bi bi-person-check"></i>
+                                    Enable
+                                {% endif %}
+                            </a>
+
+                        </div>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state my-4">
+                            <div class="empty-state-icon">👥</div>
+                            <h4>No consumers found</h4>
+                            <p class="mb-0">
+                                No customer accounts are currently available.
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+
+<!-- =========================
+     Employees Section
+========================= -->
+<section class="admin-table-card">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h4 class="mb-1">Employees</h4>
+            <p class="mb-0 text-muted">
+                Total employees/admins: {{ employees|length }}
+            </p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle admin-table">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for user in employees %}
+                <tr>
+                    <td>
+                        <strong>#{{ user["id"] }}</strong>
+                    </td>
+
+                    <td>
+                        <span class="fw-bold text-brown">
+                            {{ user["username"] }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ user["email"] if user["email"] else "—" }}
+                    </td>
+
+                    <td>
+                        {% if user["role"] == "admin" %}
+                            <span class="role-badge role-admin">Admin</span>
+                        {% elif user["role"] == "employee" %}
+                            <span class="role-badge role-employee">Employee</span>
+                        {% else %}
+                            <span class="role-badge role-customer">
+                                {{ user["role"]|title }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if user["is_active"] %}
+                            <span class="status-badge status-active">Active</span>
+                        {% else %}
+                            <span class="status-badge status-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ user["created_at"] }}
+                    </td>
+
+                    <td class="text-end">
+                        <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                            <a href="{{ url_for('admin_user_edit', user_id=user['id']) }}"
+                               class="btn-admin-edit">
+                                <i class="bi bi-pencil-square"></i>
+                                Edit
+                            </a>
+
+                            <a href="{{ url_for('admin_user_disable', user_id=user['id']) }}"
+                               class="{% if user['is_active'] %}btn-admin-disable{% else %}btn-admin-enable{% endif %}">
+                                {% if user["is_active"] %}
+                                    <i class="bi bi-person-x"></i>
+                                    Disable
+                                {% else %}
+                                    <i class="bi bi-person-check"></i>
+                                    Enable
+                                {% endif %}
+                            </a>
+
+                        </div>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state my-4">
+                            <div class="empty-state-icon">🧑‍💼</div>
+                            <h4>No employees found</h4>
+                            <p class="mb-0">
+                                No employee or admin accounts are currently available.
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+{% endblock %}

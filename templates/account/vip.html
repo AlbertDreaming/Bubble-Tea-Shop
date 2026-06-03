@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}VIP | Warwick Bubble Tea{% endblock %}
+
+{% block content %}
+
+<section class="mb-4">
+    <h1 class="page-title">VIP Membership</h1>
+    <p class="section-subtitle">
+        Track your loyalty points, current tier, and available offer codes.
+    </p>
+</section>
+
+{% if vip_progress %}
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="vip-status-box p-4 mb-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="vip-tier-icon">{{ vip_progress["tier"][0] }}</div>
+                    <div>
+                        <h2 class="mb-1">{{ vip_progress["tier"] }}</h2>
+                        <p class="mb-0">{{ vip_progress["points"] }} VIP points</p>
+                    </div>
+                </div>
+
+                <div class="vip-progress mb-3">
+                    <div class="vip-progress-bar" style="width: {{ vip_progress["progress"] }}%;"></div>
+                </div>
+
+                <p class="mb-2">
+                    Progress to <strong>{{ vip_progress["next_tier"] }}</strong>
+                    <span class="text-muted">({{ vip_progress["progress"] }}%)</span>
+                </p>
+                <p class="mb-0">
+                    {{ vip_progress["remaining"] }} points remaining to reach
+                    <strong>{{ vip_progress["next_tier"] }}</strong>
+                </p>
+            </div>
+
+            <div class="card p-4">
+                <h3 class="mb-3">VIP Benefits</h3>
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item">Bronze, Silver, Gold and Platinum rewards</li>
+                    <li class="list-group-item">Earn 10 points for every £1 spent</li>
+                    <li class="list-group-item">Offers unlocked by loyalty tier</li>
+                    <li class="list-group-item">Exclusive seasonal discounts</li>
+                    <li class="list-group-item">Faster service for higher tiers</li>
+                </ul>
+                <a href="{{ url_for('account') }}" class="btn-secondary-custom">
+                    Back to Account
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card p-4">
+                <h3 class="mb-3">Available Offers</h3>
+
+                {% if offers %}
+                    <div class="row g-3">
+                        {% for offer in offers %}
+                            <div class="col-12">
+                                <div class="offer-card p-4">
+                                    <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                                        <div>
+                                            <h5 class="mb-2">{{ offer["title"] }}</h5>
+                                            <p class="mb-1">{{ offer["description"] }}</p>
+                                            <p class="mb-0 small">Requires: <strong>{{ offer["required_tier"] }}</strong></p>
+                                        </div>
+                                        <span class="offer-code">{{ offer["code"] }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="mb-0">No active offers yet. Place an order to earn more points and unlock new tiers.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="card p-4">
+        <p>Unable to load VIP details. Please try again later.</p>
+    </div>
+{% endif %}
+
+{% endblock %}

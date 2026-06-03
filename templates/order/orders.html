@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders | Warwick Bubble Tea{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<section class="mb-4">
+    <h1 class="page-title">My Orders</h1>
+    <p class="section-subtitle">
+        View your previous bubble tea orders, including order status, time and total price.
+    </p>
+</section>
+
+
+{% if orders %}
+
+<section>
+
+    {% for order in orders %}
+        <div class="order-card">
+
+            <div class="row align-items-center">
+
+                <!-- Order Information -->
+                <div class="col-md-8">
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <h4 class="mb-0">
+                            Order #{{ order["id"] }}
+                        </h4>
+
+                        <span class="order-status">
+                            {{ order["status"] }}
+                        </span>
+                    </div>
+
+                    <p class="mb-1">
+                        <strong>Placed at:</strong>
+                        {{ order["created_at"] }}
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Total:</strong>
+                        <span class="order-total">
+                            £{{ "%.2f"|format(order["total_price"]) }}
+                        </span>
+                    </p>
+
+                </div>
+
+
+                <!-- Action Button -->
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+
+                    <a href="{{ url_for('confirmation', order_id=order['id']) }}"
+                       class="btn-primary-custom">
+                        View Details
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    {% endfor %}
+
+</section>
+
+{% else %}
+
+<!-- Empty Orders State -->
+<div class="empty-state">
+
+    <div class="empty-state-icon">
+        📋
+    </div>
+
+    <h4>No orders yet</h4>
+
+    <p>
+        You have not placed any orders yet. Browse the menu and start your first bubble tea order.
+    </p>
+
+    <a href="{{ url_for('menu') }}" class="btn-primary-custom mt-3">
+        View Menu
+    </a>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

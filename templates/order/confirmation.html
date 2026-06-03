@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmation | Warwick Bubble Tea{% endblock %}
+
+{% block content %}
+
+<section class="confirmation-box text-center mb-5">
+
+    <div class="confirmation-icon">
+        ✓
+    </div>
+
+    <h1 class="page-title mb-3">
+        Order Confirmed!
+    </h1>
+
+    <p class="section-subtitle mx-auto mb-4">
+        Thank you for your order. Your bubble tea order has been successfully placed
+        and is now being processed.
+    </p>
+
+    <div class="soft-box text-start mx-auto mb-4" style="max-width: 600px;">
+
+        <div class="d-flex justify-content-between mb-2">
+            <span>Order ID</span>
+            <strong>#{{ order["id"] }}</strong>
+        </div>
+
+        <div class="d-flex justify-content-between mb-2">
+            <span>Status</span>
+            <span class="order-status">
+                {{ order["status"] }}
+            </span>
+        </div>
+
+        <div class="d-flex justify-content-between mb-2">
+            <span>Order Time</span>
+            <strong>{{ order["created_at"] }}</strong>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <span>Total Price</span>
+            <strong class="text-accent">
+                £{{ "%.2f"|format(order["total_price"]) }}
+            </strong>
+        </div>
+
+        {% if order["discount_amount"] and order["discount_amount"] > 0 %}
+            <div class="d-flex justify-content-between mb-2">
+                <span>Discount</span>
+                <strong class="text-danger">-£{{ "%.2f"|format(order["discount_amount"]) }}</strong>
+            </div>
+        {% endif %}
+
+        <div class="d-flex justify-content-between mb-2">
+            <span>Final Price</span>
+            <strong class="text-accent">
+                £{{ "%.2f"|format(order["final_price"] or order["total_price"]) }}
+            </strong>
+        </div>
+
+        {% if order["offer_code"] %}
+            <div class="d-flex justify-content-between mb-2">
+                <span>Offer Code</span>
+                <strong>{{ order["offer_code"] }}</strong>
+            </div>
+        {% endif %}
+
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="{{ url_for('orders') }}" class="btn-primary-custom">
+            View My Orders
+        </a>
+
+        <a href="{{ url_for('menu') }}" class="btn-secondary-custom">
+            Order More Drinks
+        </a>
+    </div>
+
+</section>
+
+
+<!-- Ordered Items -->
+<section class="checkout-summary">
+
+    <h3 class="mb-4">
+        Order Items
+    </h3>
+
+    {% if items %}
+
+        {% for item in items %}
+            <div class="cart-item">
+
+                <div class="flex-grow-1">
+
+                    <h5 class="cart-item-title">
+                        {{ item["drink_name"] }}
+                    </h5>
+
+                    {% if item["selected_options"] %}
+                        <p class="cart-options mb-1">
+                            <strong>Options:</strong> {{ item["selected_options"] }}
+                        </p>
+                    {% else %}
+                        <p class="cart-options mb-1">
+                            <strong>Options:</strong> Standard
+                        </p>
+                    {% endif %}
+
+                    <p class="mb-1">
+                        Quantity:
+                        <strong>{{ item["quantity"] }}</strong>
+                    </p>
+
+                    <p class="mb-1">
+                        Unit price:
+                        <strong>£{{ "%.2f"|format(item["unit_price"]) }}</strong>
+                    </p>
+
+                </div>
+
+                <div class="text-end">
+                    <p class="mb-0 fw-bold text-accent">
+                        £{{ "%.2f"|format(item["subtotal"]) }}
+                    </p>
+                </div>
+
+            </div>
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-state">
+            <div class="empty-state-icon">🧋</div>
+            <h4>No order items found</h4>
+            <p>
+                This order exists, but no items were found.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

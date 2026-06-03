@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Orders | Warwick Bubble Tea{% endblock %}
+
+{% block content %}
+
+<section class="mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-back mb-3" aria-label="Back to Admin Dashboard">
+            ←
+        </a>
+        <h1 class="page-title">Manage Orders</h1>
+        <p class="section-subtitle">Review, filter, and manage customer orders from the Warwick Bubble Tea shop.</p>
+    </div>
+</section>
+
+<div class="card p-4">
+    <div class="table-responsive">
+        <table class="table table-borderless align-middle">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>User</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.id }}</td>
+                    <td>{{ order.username }}</td>
+                    <td>{{ order.status }}</td>
+                    <td>£{{ "%.2f"|format(order.total_price) }}</td>
+                    <td>{{ order.created_at }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_order_detail', order_id=order.id) }}" class="btn btn-sm btn-secondary">View</a>
+
+                        {# Admin status action: cycles Pending → Preparing → Ready for Collection → Completed #}
+                        <form method="POST" action="{{ url_for('admin_confirm_order', order_id=order.id) }}" style="display:inline; margin-left:8px;">
+                            {% if order.status == 'Pending' %}
+                                <button type="submit" class="btn-admin-confirm btn btn-sm">Confirm</button>
+                            {% elif order.status == 'Preparing' %}
+                                <button type="submit" class="btn-admin-confirm btn btn-sm">Mark Ready</button>
+                            {% elif order.status == 'Ready for Collection' %}
+                                <button type="submit" class="btn-admin-confirm btn btn-sm">Complete</button>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-4">No orders found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

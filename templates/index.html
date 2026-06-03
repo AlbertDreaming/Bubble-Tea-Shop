@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Warwick Bubble Tea{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+
+    <div class="row align-items-center g-4">
+
+        <div class="col-lg-6">
+            <h1>Fresh Bubble Tea on Warwick Campus</h1>
+
+            <p class="lead">
+                Order milk teas, fruit teas and house specials.
+                Customise your drink and collect it quickly.
+            </p>
+
+            <div class="mt-4 d-flex flex-wrap gap-2">
+
+                <a href="{{ url_for('menu') }}" class="btn-primary-custom">
+                    View Menu
+                </a>
+
+                {% if current_user %}
+                    <a href="{{ url_for('cart') }}" class="btn-secondary-custom">
+                        Go to Cart
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="btn-secondary-custom">
+                        Create Account
+                    </a>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- Decorative image area -->
+        <div class="col-lg-6 d-none d-lg-block text-center">
+            <div class="hero-image-placeholder">
+                🧋
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= POPULAR DRINKS ================= -->
+<section class="mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-1">Popular Drinks</h2>
+            <p class="text-muted mb-0">Start with customer favourites</p>
+        </div>
+
+        <a href="{{ url_for('menu') }}" class="btn-secondary-custom d-none d-md-inline-block">
+            Full Menu
+        </a>
+    </div>
+
+    {% if drinks %}
+    <div class="row g-4">
+        {% for drink in drinks[:4] %}
+        <div class="col-md-6 col-lg-3">
+
+            <div class="card h-100">
+
+                <img src="{{ url_for('static', filename=drink['image_url']) }}"
+                     class="card-img-top"
+                     alt="{{ drink['name'] }}"
+                     onerror="this.style.display='none';">
+
+                <div class="card-body d-flex flex-column">
+
+                    <h5>{{ drink["name"] }}</h5>
+
+                    <p class="text-muted small">
+                        {{ drink["description"] }}
+                    </p>
+
+                    <p class="price-tag mt-auto">
+                        £{{ "%.2f"|format(drink["price"]) }}
+                    </p>
+
+                    <a href="{{ url_for('drink_detail', drink_id=drink['id']) }}"
+                       class="btn-primary-custom text-center">
+                        View
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</section>
+
+
+<!-- ================= CATEGORIES ================= -->
+<section class="mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-1">Browse by Category</h2>
+            <p class="text-muted mb-0">
+                Find your favourite bubble tea style
+            </p>
+        </div>
+
+        <a href="{{ url_for('menu') }}" class="btn-secondary-custom d-none d-md-inline-block">
+            See All
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+        {% for category in categories %}
+        <div class="col-md-4">
+
+            <div class="card h-100 p-4 category-card">
+
+                <h5>{{ category.name }}</h5>
+
+                <p class="text-muted">
+                    {{ category.description }}
+                </p>
+
+                <a href="{{ url_for('menu', category=category['id']) }}"
+                   class="btn-secondary-custom mt-auto">
+                    Explore
+                </a>
+
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- ================= FEATURES ================= -->
+<section class="mb-5">
+
+    <div class="text-center mb-4">
+        <h2>Why Order With Us?</h2>
+        <p class="text-muted">
+            Simple, fast and convenient bubble tea experience
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card feature-card text-center p-4">
+                <div class="display-6 mb-3">🧋</div>
+                <h5>Fresh Drinks</h5>
+                <p>Prepared on demand with quality ingredients.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card feature-card text-center p-4">
+                <div class="display-6 mb-3">⚙️</div>
+                <h5>Full Customisation</h5>
+                <p>Choose sugar, ice, toppings and size.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card feature-card text-center p-4">
+                <div class="display-6 mb-3">⚡</div>
+                <h5>Fast Collection</h5>
+                <p>Order online and skip the queue.</p>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= CTA ================= -->
+<section class="soft-box text-center mb-4 cta-dark">
+
+    <h2>Ready to order?</h2>
+
+    <p>
+        Pick a drink, customise it and enjoy your bubble tea.
+    </p>
+
+    <a href="{{ url_for('menu') }}" class="btn-primary-custom">
+        Order Now
+    </a>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | Warwick Bubble Tea{% endblock %}
+
+{% block content %}
+
+<section class="mb-4">
+    <h1 class="page-title">Admin Dashboard</h1>
+    <p class="section-subtitle">
+        Manage drinks, orders, users, and site content from the Warwick Bubble Tea admin panel.
+    </p>
+</section>
+
+<div class="row g-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4">
+            <h5>Today's Sales</h5>
+            <p class="display-6 mb-0">£{{ "%.2f"|format(todays_sales if todays_sales is defined else 0) }}</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4">
+            <h5>Today's Sales Quantity</h5>
+            <p class="display-6 mb-0">{{ todays_sales_quantity if todays_sales_quantity is defined else 0 }}</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4">
+            <h5>Registered Customers</h5>
+            <p class="display-6 mb-0">{{ user_count if user_count is defined else '—' }}</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4">
+            <h5>Pending Orders</h5>
+            <p class="display-6 mb-0">{{ pending_orders if pending_orders is defined else '—' }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-3">
+    <div class="col-lg-4">
+        <a href="{{ url_for('admin_drinks') }}" class="card card-hover p-4 text-decoration-none text-dark h-100">
+            <h5>Manage Drinks</h5>
+            <p class="mb-0">Add, edit, or disable drinks and customize menu availability.</p>
+        </a>
+    </div>
+    <div class="col-lg-4">
+        <a href="{{ url_for('admin_orders') }}" class="card card-hover p-4 text-decoration-none text-dark h-100">
+            <h5>Manage Orders</h5>
+            <p class="mb-0">Review order history, change statuses, and monitor sales.</p>
+        </a>
+    </div>
+    <div class="col-lg-4">
+        <a href="{{ url_for('admin_users') }}" class="card card-hover p-4 text-decoration-none text-dark h-100">
+            <h5>Manage Users</h5>
+            <p class="mb-0">View account details, manage permissions, and assist user issues.</p>
+        </a>
+    </div>
+</div>
+
+{% endblock %}

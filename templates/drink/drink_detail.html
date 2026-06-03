@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}{{ drink["name"] }} | Warwick Bubble Tea{% endblock %}
+
+{% block content %}
+
+<!-- Back Link -->
+<div class="mb-4">
+    <a href="{{ url_for('menu') }}" class="btn-secondary-custom">
+        ← Back to Menu
+    </a>
+</div>
+
+<!-- Drink Detail Section -->
+<section class="detail-card drink-detail-layout">
+    <div class="row g-5 align-items-start">
+
+        <!-- Left: Drink Image -->
+        <div class="col-lg-6">
+            {% if drink["image_url"] %}
+                <img src="{{ url_for('static', filename=drink['image_url']) }}"
+                     alt="{{ drink['name'] }}"
+                     class="detail-image"
+                     onerror="this.style.display='none';"
+                >
+            {% else %}
+                <div class="detail-image d-flex align-items-center justify-content-center">
+                    <span class="display-1">🧋</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right: Drink Info + Form -->
+        <div class="col-lg-6">
+
+            {% if drink["category_name"] %}
+                <span class="badge rounded-pill bg-warning text-dark mb-3">
+                    {{ drink["category_name"] }}
+                </span>
+            {% endif %}
+
+            <h1 class="page-title mb-3">
+                {{ drink["name"] }}
+            </h1>
+
+            <p class="section-subtitle mb-3">
+                {{ drink["description"] }}
+            </p>
+
+            <p class="price-tag mb-4">
+                £{{ "%.2f"|format(drink["price"]) }}
+            </p>
+
+            {% if current_user %}
+
+            <form method="POST" action="{{ url_for('add_cart') }}" class="order-panel">
+
+                <input type="hidden" name="drink_id" value="{{ drink['id'] }}">
+
+                <!-- Quantity -->
+                <div class="option-section">
+                    <div class="option-section-header">
+                        <h5>Quantity</h5>
+                    </div>
+
+                    <input
+                        type="number"
+                        id="quantity"
+                        name="quantity"
+                        class="form-control quantity-input"
+                        value="1"
+                        min="1"
+                        max="10"
+                        required
+                    >
+                </div>
+
+                {% if options %}
+
+                    {% set sugar_options = options | selectattr("option_type", "equalto", "sugar") | list %}
+                    {% set ice_options = options | selectattr("option_type", "equalto", "ice") | list %}
+                    {% set size_options = options | selectattr("option_type", "equalto", "size") | list %}
+                    {% set topping_options = options | selectattr("option_type", "equalto", "topping") | list %}
+
+                    <!-- Sweetness -->
+                    {% if sugar_options %}
+                    <div class="option-section">
+                        <div class="option-section-header">
+                            <h5>Sweetness</h5>
+                        </div>
+
+                        <div class="option-grid">
+                            {% for option in sugar_options %}
+                                <input
+                                    class="option-radio"
+                                    type="radio"
+                                    name="sweetness"
+                                    value="{{ option['option_name'] }}"
+                                    id="sweetness{{ option['id'] }}"
+                                    {% if option['option_name'] == 'Regular Sugar' or loop.first %}checked{% endif %}
+                                >
+
+                                <label class="option-choice" for="sweetness{{ option['id'] }}">
+                                    {{ option["option_name"] }}
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Ice Level -->
+                    {% if ice_options %}
+                    <div class="option-section">
+                        <div class="option-section-header">
+                            <h5>Ice Level</h5>
+                        </div>
+
+                        <div class="option-grid">
+                            {% for option in ice_options %}
+                                <input
+                                    class="option-radio"
+                                    type="radio"
+                                    name="ice"
+                                    value="{{ option['option_name'] }}"
+                                    id="ice{{ option['id'] }}"
+                                    {% if option['option_name'] == 'Regular Ice' or loop.first %}checked{% endif %}
+                                >
+
+                                <label class="option-choice" for="ice{{ option['id'] }}">
+                                    {{ option["option_name"] }}
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Size -->
+                    {% if size_options %}
+                    <div class="option-section">
+                        <div class="option-section-header">
+                            <h5>Size</h5>
+                        </div>
+
+                        <div class="option-grid">
+                            {% for option in size_options %}
+                                <input
+                                    class="option-radio"
+                                    type="radio"
+                                    name="size"
+                                    value="{{ option['option_name'] }}"
+                                    id="size{{ option['id'] }}"
+                                    {% if option['option_name'] == 'Regular' or loop.first %}checked{% endif %}
+                                >
+
+                                <label class="option-choice" for="size{{ option['id'] }}">
+                                    {{ option["option_name"] }}
+                                    {% if option["extra_price"] > 0 %}
+                                        <small>+£{{ "%.2f"|format(option["extra_price"]) }}</small>
+                                    {% endif %}
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Toppings -->
+                    {% if topping_options %}
+                    <div class="option-section">
+                        <div class="option-section-header">
+                            <h5>Toppings</h5>
+                        </div>
+
+                        <div class="option-grid">
+                            {% for option in topping_options %}
+                                <input
+                                    class="option-checkbox"
+                                    type="checkbox"
+                                    name="toppings"
+                                    value="{{ option['option_name'] }}{% if option['extra_price'] > 0 %} (+£{{ '%.2f'|format(option['extra_price']) }}){% endif %}"
+                                    id="topping{{ option['id'] }}"
+                                >
+
+                                <label class="option-choice" for="topping{{ option['id'] }}">
+                                    <span>{{ option["option_name"] }}</span>
+
+                                    {% if option["extra_price"] > 0 %}
+                                        <small>+£{{ "%.2f"|format(option["extra_price"]) }}</small>
+                                    {% else %}
+                                        <small>Free</small>
+                                    {% endif %}
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                {% else %}
+                    <div class="soft-box mb-4">
+                        <p class="mb-0">
+                            No customisation options are currently available for this drink.
+                        </p>
+                    </div>
+                {% endif %}
+
+                <div class="option-section">
+                    <div class="option-section-header">
+                        <h5>Note</h5>
+                    </div>
+
+                    <textarea
+                        id="order_note"
+                        name="order_note"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Add any special request or note for the barista..."
+                    ></textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-primary-custom w-100 add-cart-button">
+                    Add to Cart
+                </button>
+
+            </form>
+
+            {% else %}
+
+            <div class="soft-box">
+                <h5>Please login to order</h5>
+                <p>
+                    You need an account to add drinks to your cart and place orders.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('login') }}" class="btn-primary-custom">
+                        Login
+                    </a>
+
+                    <a href="{{ url_for('register') }}" class="btn-secondary-custom">
+                        Register
+                    </a>
+                </div>
+            </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+</section>
+
+<!-- Extra Information Section -->
+<section class="mt-5">
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card h-100 text-center p-4">
+                <div class="display-6 mb-3">🥤</div>
+                <h5 class="card-title">Freshly Prepared</h5>
+                <p class="card-text">
+                    Each drink is prepared after ordering to maintain freshness and flavour.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 text-center p-4">
+                <div class="display-6 mb-3">⚙️</div>
+                <h5 class="card-title">Custom Options</h5>
+                <p class="card-text">
+                    Choose toppings, size, sugar or ice options depending on drink availability.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 text-center p-4">
+                <div class="display-6 mb-3">📦</div>
+                <h5 class="card-title">Easy Collection</h5>
+                <p class="card-text">
+                    Place your order online and collect it from the fictional Warwick campus shop.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

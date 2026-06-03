@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Cart | Warwick Bubble Tea{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<section class="mb-4">
+    <h1 class="page-title">Your Cart</h1>
+    <p class="section-subtitle">
+        Review your selected drinks before checkout. You can update quantities or remove items.
+    </p>
+</section>
+
+
+{% if items %}
+
+<div class="row g-4">
+
+    <!-- Cart Items -->
+    <div class="col-lg-8">
+        <div class="cart-wrapper">
+
+            {% for item in items %}
+                <div class="cart-item">
+
+                    <!-- Drink Image -->
+                    <div>
+                        {% if item["image_url"] %}
+                            <img
+                                src="{{ url_for('static', filename=item['image_url']) }}"
+                                alt="{{ item['name'] }}"
+                                onerror="this.style.display='none';"
+                            >
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center bg-light rounded-custom"
+                                 style="width:90px; height:90px;">
+                                <span class="fs-1">🧋</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+
+                    <!-- Drink Details -->
+                    <div class="flex-grow-1">
+
+                        <h5 class="cart-item-title">
+                            {{ item["name"] }}
+                        </h5>
+
+                        {% if item["selected_options"] %}
+                            <p class="cart-options mb-1">
+                                <strong>Options:</strong> {{ item["selected_options"] }}
+                            </p>
+                        {% else %}
+                            <p class="cart-options mb-1">
+                                <strong>Options:</strong> Standard
+                            </p>
+                        {% endif %}
+
+                        <p class="mb-1">
+                            Unit price:
+                            <strong>£{{ "%.2f"|format(item["price"]) }}</strong>
+                        </p>
+
+                        <p class="mb-0">
+                            Subtotal:
+                            <strong class="text-accent">
+                                £{{ "%.2f"|format(item["subtotal"]) }}
+                            </strong>
+                        </p>
+
+                    </div>
+
+
+                    <!-- Quantity Update -->
+                    <div class="cart-actions">
+
+                        <form method="POST" action="{{ url_for('update_cart') }}" class="d-flex align-items-center gap-2 mb-2" id="cart-form-{{ item['cart_item_id'] }}">
+
+                            <input
+                                type="hidden"
+                                name="cart_item_id"
+                                value="{{ item['cart_item_id'] }}"
+                            >
+
+                            <input
+                                type="number"
+                                name="quantity"
+                                value="{{ item['quantity'] }}"
+                                min="0"
+                                max="10"
+                                class="form-control"
+                                style="width: 90px;"
+                                required
+                                onchange="this.form.submit()"
+                            >
+
+                        </form>
+
+                        <a href="{{ url_for('remove_from_cart', cart_item_id=item['cart_item_id']) }}"
+                           class="btn-danger-custom">
+                            <i class="bi bi-trash"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+
+    <!-- Cart Summary -->
+    <div class="col-lg-4">
+        <div class="cart-total-box sticky-lg-top" style="top: 100px;">
+
+            <h3 class="mb-3">Order Summary</h3>
+
+            <div class="d-flex justify-content-between mb-2">
+                <span>Items</span>
+                <strong>{{ cart_count }}</strong>
+            </div>
+
+            <div class="d-flex justify-content-between mb-3">
+                <span>Total</span>
+                <strong>£{{ "%.2f"|format(total) }}</strong>
+            </div>
+
+            <hr class="border-light">
+
+            <p class="small mb-4">
+                Payment is simulated for this coursework application.
+                You can choose a payment method at checkout.
+            </p>
+
+            <a href="{{ url_for('checkout') }}" class="btn-secondary-custom w-100 text-center mb-3">
+                Continue to Checkout
+            </a>
+
+            <a href="{{ url_for('menu') }}" class="btn-outline-light w-100 text-center d-inline-block text-decoration-none">
+                Add More Drinks
+            </a>
+
+        </div>
+    </div>
+
+</div>
+
+{% else %}
+
+<!-- Empty Cart -->
+<div class="empty-state">
+    <div class="empty-state-icon">🛒</div>
+
+    <h4>Your cart is empty</h4>
+
+    <p>
+        You have not added any drinks yet. Browse the menu and choose your favourite bubble tea.
+    </p>
+
+    <a href="{{ url_for('menu') }}" class="btn-primary-custom mt-3">
+        View Menu
+    </a>
+</div>
+
+{% endif %}
+
+{% endblock %}

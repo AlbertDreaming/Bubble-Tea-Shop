@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout | Warwick Bubble Tea{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<section class="mb-4">
+    <h1 class="page-title">Checkout</h1>
+    <p class="section-subtitle">
+        Review your order details and choose a payment method before confirming your bubble tea order.
+    </p>
+</section>
+
+
+{% if items %}
+
+<div class="row g-4">
+
+    <!-- Order Review -->
+    <div class="col-lg-8">
+        <div class="checkout-summary">
+
+            <h3 class="mb-4">Order Review</h3>
+
+            {% for item in items %}
+                <div class="cart-item">
+
+                    <!-- Drink Image -->
+                    <div>
+                        {% if item["image_url"] %}
+                            <img src="{{ url_for('static', filename=item['image_url']) }}"
+                                alt="{{ item['name'] }}"
+                                onerror="this.style.display='none';"
+                            >
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center bg-light rounded-custom"
+                                 style="width:90px; height:90px;">
+                                <span class="fs-1">🧋</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Item Details -->
+                    <div class="flex-grow-1">
+
+                        <h5 class="cart-item-title">
+                            {{ item["name"] }}
+                        </h5>
+
+                        {% if item["selected_options"] %}
+                            <p class="cart-options mb-1">
+                                <strong>Options:</strong> {{ item["selected_options"] }}
+                            </p>
+                        {% else %}
+                            <p class="cart-options mb-1">
+                                <strong>Options:</strong> Standard
+                            </p>
+                        {% endif %}
+
+                        <p class="mb-1">
+                            Quantity:
+                            <strong>{{ item["quantity"] }}</strong>
+                        </p>
+
+                        <p class="mb-1">
+                            Unit price:
+                            <strong>£{{ "%.2f"|format(item["price"]) }}</strong>
+                        </p>
+
+                        <p class="mb-0">
+                            Subtotal:
+                            <strong class="text-accent">
+                                £{{ "%.2f"|format(item["subtotal"]) }}
+                            </strong>
+                        </p>
+
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+
+    <!-- Checkout Panel -->
+    <div class="col-lg-4">
+        <div class="cart-total-box sticky-lg-top" style="top: 100px;">
+
+            <h3 class="mb-3">Payment Summary</h3>
+
+            <div class="d-flex justify-content-between mb-2">
+                <span>Total items</span>
+                <strong>{{ cart_count }}</strong>
+            </div>
+
+            <div class="d-flex justify-content-between mb-3">
+                <span>Total price</span>
+                <strong>£{{ "%.2f"|format(total) }}</strong>
+            </div>
+
+            <hr class="border-light">
+
+            <p class="small mb-4">
+                This app uses simulated payment only. No real payment will be processed.
+            </p>
+
+            <form method="POST" action="{{ url_for('checkout') }}">
+
+                <div class="mb-4">
+                    <label for="payment_method" class="form-label text-light">
+                        Payment Method
+                    </label>
+
+                    <select
+                        id="payment_method"
+                        name="payment_method"
+                        class="form-select"
+                        required
+                    >
+                        <option value="Pay at collection">Pay at collection</option>
+                        <option value="Card">Card</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Student ID">Student ID</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <p class="mb-1 small text-muted">
+                        Your VIP tier:
+                        <strong>{{ user["vip_tier"] or 'Bronze' }}</strong>
+                    </p>
+                    <label for="offer_code" class="form-label text-light">
+                        Offer Code
+                    </label>
+                    <input
+                        type="text"
+                        id="offer_code"
+                        name="offer_code"
+                        class="form-control"
+                        placeholder="Enter offer code"
+                        value="{{ selected_offer_code or '' }}"
+                    >
+                    <p class="small mt-2 text-muted">
+                        Click any offer below to copy its code into the field.
+                    </p>
+                </div>
+
+                {% if offers %}
+                    <div class="offer-list mb-4">
+                        <h5 class="mb-3">Available offers</h5>
+                        {% for offer in offers %}
+                            <div class="offer-card mb-3" data-offer-code="{{ offer['code'] }}">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div>
+                                        <h5>{{ offer["title"] }}</h5>
+                                        <p class="mb-1">{{ offer["description"] }}</p>
+                                        <p class="mb-0 small">Required tier: <strong>{{ offer["required_tier"] }}</strong></p>
+                                    </div>
+                                    <span class="offer-code">{{ offer["code"] }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% if discount and discount > 0 %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Discount</span>
+                        <strong class="text-danger">-£{{ "%.2f"|format(discount) }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Final total</span>
+                        <strong>£{{ "%.2f"|format(final_total) }}</strong>
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="btn-secondary-custom w-100 mb-3">
+                    Confirm Order
+                </button>
+
+            </form>
+
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    const offerCards = document.querySelectorAll('.offer-card');
+                    const offerInput = document.querySelector('#offer_code');
+                    const selectedCode = offerInput?.value?.trim().toUpperCase();
+
+                    offerCards.forEach(card => {
+                        const code = card.dataset.offerCode?.toUpperCase();
+
+                        if (selectedCode && code === selectedCode) {
+                            card.classList.add('selected');
+                        }
+
+                        card.addEventListener('click', function () {
+                            offerCards.forEach(c => c.classList.remove('selected'));
+                            card.classList.add('selected');
+
+                            if (offerInput && code) {
+                                offerInput.value = code;
+                                offerInput.focus();
+                            }
+                        });
+                    });
+                });
+            </script>
+
+                <a href="{{ url_for('cart') }}" class="btn-outline-light w-100 text-center d-inline-block text-decoration-none">
+                    Back to Cart
+                </a>
+
+        </div>
+    </div>
+
+</div>
+
+{% else %}
+
+<!-- Empty Checkout State -->
+<div class="empty-state">
+    <div class="empty-state-icon">🛒</div>
+
+    <h4>Your cart is empty</h4>
+
+    <p>
+        You need to add drinks to your cart before checking out.
+    </p>
+
+    <a href="{{ url_for('menu') }}" class="btn btn-primary-custom mt-3">
+        View Menu
+    </a>
+</div>
+
+{% endif %}
+
+{% endblock %}

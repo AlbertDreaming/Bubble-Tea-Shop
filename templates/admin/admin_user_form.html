@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if user %}
+        Edit User | Admin | Warwick Bubble Tea
+    {% else %}
+        Add User | Admin | Warwick Bubble Tea
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<section class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+        <div>
+            <h1 class="page-title mb-1">
+                {% if user %}
+                    Edit User
+                {% else %}
+                    Add New User
+                {% endif %}
+            </h1>
+
+            <p class="section-subtitle mb-0">
+                {% if user %}
+                    Update customer or administrator account details.
+                {% else %}
+                    Create a new customer or administrator account.
+                {% endif %}
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin_users') }}" class="btn-cancel">
+            <i class="bi bi-arrow-left"></i>
+            Back to Users
+        </a>
+
+    </div>
+</section>
+
+
+<!-- Form Card -->
+<section class="form-container admin-form-container">
+
+    {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if success %}
+        <div class="success-message">
+            {{ success }}
+        </div>
+    {% endif %}
+
+
+    <form method="POST">
+
+        <!-- Username -->
+        <div class="mb-3">
+            <label for="username" class="form-label">
+                Username
+            </label>
+
+            <input
+                type="text"
+                id="username"
+                name="username"
+                class="form-control"
+                value="{{ user['username'] if user else '' }}"
+                placeholder="Enter username"
+                required
+            >
+        </div>
+
+
+        <!-- Email -->
+        <div class="mb-3">
+            <label for="email" class="form-label">
+                Email Address
+            </label>
+
+            <input
+                type="email"
+                id="email"
+                name="email"
+                class="form-control"
+                value="{{ user['email'] if user else '' }}"
+                placeholder="Enter email address"
+                required
+            >
+        </div>
+
+
+        <!-- Phone -->
+        <div class="mb-3">
+            <label for="phone" class="form-label">
+                Phone Number
+            </label>
+
+            <input
+                type="text"
+                id="phone"
+                name="phone"
+                class="form-control"
+                value="{{ user['phone'] if user and user['phone'] else '' }}"
+                placeholder="Optional phone number"
+            >
+        </div>
+
+
+        <!-- Address -->
+        <div class="mb-3">
+            <label for="address" class="form-label">
+                Address
+            </label>
+
+            <textarea
+                id="address"
+                name="address"
+                class="form-control"
+                rows="3"
+                placeholder="Optional address or collection note"
+            >{{ user['address'] if user and user['address'] else '' }}</textarea>
+        </div>
+
+
+        <!-- Role -->
+        <div class="mb-3">
+            <label for="role" class="form-label">
+                Account Role
+            </label>
+
+            <select id="role" name="role" class="form-select" required>
+                <option value="customer"
+                    {% if user and user['role'] == 'customer' %}selected{% endif %}
+                >
+                    Customer
+                </option>
+
+                <option value="admin"
+                    {% if user and user['role'] == 'admin' %}selected{% endif %}
+                >
+                    Admin
+                </option>
+            </select>
+
+            <small class="text-muted">
+                Admin users can access management pages, edit drinks, view orders and manage users.
+            </small>
+        </div>
+
+
+        <!-- VIP Points -->
+        <div class="mb-3">
+            <label for="vip_points" class="form-label">
+                VIP Points
+            </label>
+
+            <input
+                type="number"
+                id="vip_points"
+                name="vip_points"
+                class="form-control"
+                value="{{ user['vip_points'] if user else 0 }}"
+                min="0"
+                required
+            >
+        </div>
+
+
+        <!-- VIP Tier -->
+        <div class="mb-4">
+            <label for="vip_tier" class="form-label">
+                VIP Tier
+            </label>
+
+            <select id="vip_tier" name="vip_tier" class="form-select" required>
+                <option value="Bronze"
+                    {% if user and user['vip_tier'] == 'Bronze' %}selected{% endif %}
+                >
+                    Bronze
+                </option>
+
+                <option value="Silver"
+                    {% if user and user['vip_tier'] == 'Silver' %}selected{% endif %}
+                >
+                    Silver
+                </option>
+
+                <option value="Gold"
+                    {% if user and user['vip_tier'] == 'Gold' %}selected{% endif %}
+                >
+                    Gold
+                </option>
+
+                <option value="Platinum"
+                    {% if user and user['vip_tier'] == 'Platinum' %}selected{% endif %}
+                >
+                    Platinum
+                </option>
+            </select>
+        </div>
+
+
+        <!-- Password -->
+        <div class="mb-4">
+            <label for="password" class="form-label">
+                {% if user %}
+                    New Password
+                {% else %}
+                    Password
+                {% endif %}
+            </label>
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                class="form-control"
+                placeholder="{% if user %}Leave blank to keep current password{% else %}Create password{% endif %}"
+                {% if not user %}required{% endif %}
+            >
+
+            {% if user %}
+                <small class="text-muted">
+                    Leave this field empty if you do not want to change the password.
+                </small>
+            {% endif %}
+        </div>
+
+
+        <!-- Account Status -->
+        <div class="mb-4">
+            <div class="form-check">
+                <input
+                    type="checkbox"
+                    id="is_active"
+                    name="is_active"
+                    class="form-check-input"
+                    {% if not user or user['is_active'] %}checked{% endif %}
+                >
+                <label for="is_active" class="form-check-label">
+                    Account is active
+                </label>
+            </div>
+            <small class="text-muted">
+                Inactive accounts cannot log in to the system.
+            </small>
+        </div>
+
+
+        <!-- Action Buttons -->
+        <div class="d-flex flex-wrap gap-2 mt-4">
+
+            <button type="submit" class="btn-primary-custom">
+                {% if user %}
+                    Save Changes
+                {% else %}
+                    Create User
+                {% endif %}
+            </button>
+
+            <a href="{{ url_for('admin_users') }}" class="btn-cancel">
+                <i class="bi bi-x-circle"></i>
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}
